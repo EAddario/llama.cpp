@@ -35,7 +35,7 @@ static void print_usage(int, char ** argv) {
     LOG("\n    %s \\\n"
             "       -m model.gguf -f some-text.txt [-o imatrix.gguf] [--output-format {gguf,dat}] [--no-ppl] \\\n"
             "       [--process-output] [--nextn] [--model-draft draft.gguf] [--chunk 123] [--save-frequency 0] \\\n"
-            "       [--output-frequency 10] [--in-file imatrix-prev-0.gguf --in-file imatrix-prev-1.gguf ...] \\\n"
+            "       [--output-frequency 10] [--in-file imatrix-prev-0.gguf,imatrix-prev-1.gguf,...] \\\n"
             "       [--parse-special] [--show-statistics] [--dkl-probe] [--probe-chunks 2] [...]\n" , argv[0]);
     LOG("\n");
 }
@@ -1893,8 +1893,14 @@ static bool probe_tensors(llama_context * ctx, const common_params & params, int
     std::pair<double, double> floor_start;
     std::pair<double, double> floor_repeat;
     // measure the unmodified model against its base
-    if (!score(floor_start) || !score(floor_repeat)) { return false; }
+    if (!score(floor_start)) { return false; }
+    if (!std::isfinite(floor_start.first)) {
+        LOG_ERR("%s: the error floor of the unmodified model is %g!\n", __func__, floor_start.first);
+        return false;
+    }
+
     // measure again to determine if the backend is deterministic and fail fast if not
+    if (!score(floor_repeat)) { return false; }
     if (!same_floor(floor_start, floor_repeat)) {
         LOG_ERR("%s: two passes of the unmodified model produced different error floors (%.17g and %.17g); the backend is not deterministic!\n",
             __func__, floor_start.first, floor_repeat.first);
