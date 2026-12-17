@@ -166,6 +166,7 @@ extern "C" {
         LLAMA_FTYPE_MOSTLY_JQ4_K         = 47, // except 1d tensors
         LLAMA_FTYPE_MOSTLY_JQ5_K         = 48, // except 1d tensors
         LLAMA_FTYPE_MOSTLY_JQ6_K         = 49, // except 1d tensors
+        LLAMA_FTYPE_MOSTLY_PTQ1_0        = 143, // except 1d tensors
 
         LLAMA_FTYPE_GUESSED = 1024, // not specified in the model file
     };
